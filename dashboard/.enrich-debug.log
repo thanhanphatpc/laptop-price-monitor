@@ -1,17 +1,17 @@
-[2026-12-05T01:10:31.874Z] --- Bắt đầu enrich-and-export.js ---
-[2026-12-05T01:10:31.883Z] Đọc được 2158 SP từ 5 file artifact (scrape-artifacts)
-[2026-12-05T01:10:31.883Z] Đọc Part # (FORMULA render)...
-[2026-12-05T01:10:33.122Z] ⚠ Không đọc được tab "Part #" (Unable to parse range: 'Part #'!A1:AE) — bỏ qua, dùng dữ liệu thô lúc scrape thay thế.
-[2026-12-05T01:10:33.122Z] Đọc Segment (FORMULA render)...
-[2026-12-05T01:10:34.193Z] ⚠ Không đọc được tab "Segment" (Unable to parse range: 'Segment'!A1:D) — bỏ qua, Series Group/Segment sẽ để trống.
-[2026-12-05T01:10:34.194Z] Part# header index: {}
-[2026-12-05T01:10:34.194Z] ⚠ Part# thiếu cột bắt buộc (Product Name hoặc Focus Model) — kiểm tra lại header tab.
-[2026-12-05T01:10:34.194Z] Part# map: 0 SKU
-[2026-12-05T01:10:34.194Z] Vendor chuan tu Part#: 0 gia tri -> []
-[2026-12-05T01:10:34.225Z] Tính xong 2158 dòng enriched (loại 0 SP EOL)
-[2026-12-05T01:10:35.627Z] data.csv cũ: 83281 dòng, giữ lại 83281 dòng (loại dòng 05/12/2026 nếu có, sẽ thêm bản mới)
-[2026-12-05T01:10:35.671Z] ✅ Số mã từng dealer đạt ≥70% trung vị 7 ngày
-[2026-12-05T01:10:38.227Z] name_enrich: +thong so tu ten 1046 dong, +tra cheo model code 334 dong, +Part# 1810 dong, +dong may 2500 dong
-[2026-12-05T01:10:38.266Z] ✅ Không có giá bất thường (kiểm tra 2158 dòng vs trung vị 7 ngày)
-[2026-12-05T01:10:38.283Z] Cắt còn 35 ngày gần nhất (82865 dòng)
-[2026-12-05T01:10:39.063Z] ✅ Đã ghi /home/runner/work/laptop-price-monitor/laptop-price-monitor/dashboard/data.csv — 82866 dòng (kể cả header), 28858 KB
+[2026-12-06T00:20:15.246Z] --- Bắt đầu enrich-and-export.js ---
+[2026-12-06T00:20:15.254Z] Đọc được 2158 SP từ 5 file artifact (scrape-artifacts)
+[2026-12-06T00:20:15.255Z] Đọc Part # (FORMULA render)...
+[2026-12-06T00:20:15.574Z] ⚠ Không đọc được tab "Part #" (Unable to parse range: 'Part #'!A1:AE) — bỏ qua, dùng dữ liệu thô lúc scrape thay thế.
+[2026-12-06T00:20:15.574Z] Đọc Segment (FORMULA render)...
+[2026-12-06T00:20:15.687Z] ⚠ Không đọc được tab "Segment" (Unable to parse range: 'Segment'!A1:D) — bỏ qua, Series Group/Segment sẽ để trống.
+[2026-12-06T00:20:15.687Z] Part# header index: {}
+[2026-12-06T00:20:15.687Z] ⚠ Part# thiếu cột bắt buộc (Product Name hoặc Focus Model) — kiểm tra lại header tab.
+[2026-12-06T00:20:15.687Z] Part# map: 0 SKU
+[2026-12-06T00:20:15.687Z] Vendor chuan tu Part#: 0 gia tri -> []
+[2026-12-06T00:20:15.726Z] Tính xong 2158 dòng enriched (loại 0 SP EOL)
+[2026-12-06T00:20:17.231Z] data.csv cũ: 82865 dòng, giữ lại 82865 dòng (loại dòng 06/12/2026 nếu có, sẽ thêm bản mới)
+[2026-12-06T00:20:17.264Z] ✅ Số mã từng dealer đạt ≥70% trung vị 7 ngày
+[2026-12-06T00:20:19.776Z] name_enrich: +thong so tu ten 1045 dong, +tra cheo model code 334 dong, +Part# 1810 dong, +dong may 2498 dong
+[2026-12-06T00:20:19.812Z] ✅ Không có giá bất thường (kiểm tra 2158 dòng vs trung vị 7 ngày)
+[2026-12-06T00:20:19.828Z] Cắt còn 35 ngày gần nhất (82477 dòng)
+[2026-12-06T00:20:20.576Z] ✅ Đã ghi /home/runner/work/laptop-price-monitor/laptop-price-monitor/dashboard/data.csv — 82478 dòng (kể cả header), 28738 KB
