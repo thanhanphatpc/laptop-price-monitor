@@ -415,7 +415,7 @@ const BRANDS = [
   { name: 'Lenovo',   fptUrl: 'https://fptshop.com.vn/may-tinh-xach-tay/lenovo',   cpsUrl: 'https://cellphones.com.vn/laptop/lenovo.html'   },
   { name: 'MSI',      fptUrl: 'https://fptshop.com.vn/may-tinh-xach-tay/msi',      cpsUrl: 'https://cellphones.com.vn/laptop/msi.html'      },
   { name: 'Samsung',  fptUrl: 'https://fptshop.com.vn/may-tinh-xach-tay/samsung',  cpsUrl: 'https://cellphones.com.vn/laptop/samsung.html'  },
-  { name: 'MacBook',  fptUrl: 'https://fptshop.com.vn/may-tinh-xach-tay/macbook',  cpsUrl: 'https://cellphones.com.vn/macbook.html'          },
+  { name: 'MacBook',  fptUrl: 'https://fptshop.com.vn/may-tinh-xach-tay/macbook',  cpsUrl: 'https://cellphones.com.vn/laptop/mac.html'       }, // 23/12/2026: /macbook.html da 404, trang moi /laptop/mac.html
   { name: 'Gigabyte', fptUrl: 'https://fptshop.com.vn/may-tinh-xach-tay/gigabyte', cpsUrl: 'https://cellphones.com.vn/laptop/gigabyte.html' },
 ];
 
@@ -651,7 +651,7 @@ async function fetchSpecsCPS(page, url) {
       if (/hết hàng|out of stock/i.test(body)) return 'Hết hàng';
       if (/sắp về|pre.?order|đặt trước/i.test(body)) return 'Hàng sắp về';
       // CPS: nếu không có giá hiển thị → Liên hệ
-      const priceEl = document.querySelector('.product__price--show,.tpt-price,.price-show');
+      const priceEl = document.querySelector('.product__price--show,.tpt-price,.price-show,[class*="text-primary-600"]'); // 23/12/2026: them selector giao dien moi CPS
       if (!priceEl || !/\d/.test(priceEl.innerText || '')) return 'Liên hệ';
       return 'Còn hàng';
     }).catch(() => 'Chưa rõ'); // FIX 05/08/2026: loi ky thuat -> khong ro, khong mac dinh con hang
@@ -1947,8 +1947,12 @@ async function scrapeCPS(page, brand, specCache, startTime) {
       if (!link.includes('.html') || seen.has(link)) return;
       seen.add(link);
       const name      = card.querySelector('h3, h2')?.innerText?.trim() || '';
-      const salePrice = parseInt((card.querySelector('.product__price--show')?.innerText||'').replace(/\D/g,'')) || 0;
-      const origPrice = parseInt((card.querySelector('.product__price--through')?.innerText||'').replace(/\D/g,'')) || 0;
+      // 23/12/2026: CPS doi giao dien (Tailwind) tu ~19/11 — bo class .product__price--show/--through,
+      // gia ban nam o <p class="... font-bold text-primary-600 ...">, gia goc o <p class="... line-through ...">.
+      // Giu selector cu dung truoc de tuong thich neu CPS quay lai giao dien cu.
+      const pickTxt = (sels) => { for (const s of sels) { const e = card.querySelector(s); if (e && /\d/.test(e.innerText || '')) return e.innerText; } return ''; };
+      const salePrice = parseInt(pickTxt(['.product__price--show', 'p.font-bold[class*="text-primary"]', '[class*="text-primary-600"]']).replace(/\D/g,'')) || 0;
+      const origPrice = parseInt(pickTxt(['.product__price--through', '.line-through', '[class*="line-through"]']).replace(/\D/g,'')) || 0;
       const discount  = card.querySelector('[class*="percent"],[class*="discount"]')?.innerText?.trim() || '';
       const rating    = card.querySelector('[class*="rating"] b, .rating b')?.innerText?.trim() || '';
       const soldEl    = [...card.querySelectorAll('span,p')].find(el => /[Đđ]ã bán/.test(el.innerText));

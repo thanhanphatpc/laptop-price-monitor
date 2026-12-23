@@ -30,6 +30,16 @@ const OUTPUT_DIR = process.env.OUTPUT_DIR || './scrape-output';
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+// 23/12/2026: 22-23/12 API Teko tra ECONNRESET ngay trang 1 tu runner GitHub (goi tu trinh duyet that van
+// binh thuong, 404 SP). Sua: (1) gui header giong trinh duyet (User-Agent, Origin/Referer phongvu.vn);
+// (2) thu lai 5 lan, gian cach dai dan (5s, 15s, 30s, 45s) thay vi 2s/4s; (3) neu van loi va co
+// MBW_PROXY_HOST (Cloudflare Worker) thi chuyen sang goi qua worker: /__proxy/pvapi/... (can worker co
+// target "pvapi" — xem cloudflare-worker/mbw-proxy-worker.js).
+const PROXY_HOST = (process.env.MBW_PROXY_HOST || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+let useProxy = false;
+const WAITS = [5000, 15000, 30000, 45000];
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
 function callApi(page, attempt = 1) {
   const body = JSON.stringify({
     terminalId: 4, page, pageSize: PAGE_SIZE, slug: SLUG, filter: {},
@@ -38,8 +48,9 @@ function callApi(page, attempt = 1) {
   });
   return new Promise((resolve) => {
     const req = https.request({
-      hostname: API_HOST, path: API_PATH, method: 'POST', timeout: 30000,
-      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) },
+      hostname: useProxy ? PROXY_HOST : API_HOST, path: useProxy ? '/__proxy/pvapi' + API_PATH : API_PATH, method: 'POST', timeout: 30000,
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'Accept': 'application/json, text/plain, */*',
+        'User-Agent': UA, 'Origin': 'https://phongvu.vn', 'Referer': 'https://phongvu.vn/', 'Accept-Language': 'vi-VN,vi;q=0.9,en;q=0.8' },
     }, (res) => {
       let d = '';
       res.on('data', (c) => { d += c; });
@@ -53,10 +64,16 @@ function callApi(page, attempt = 1) {
     req.on('error', (e) => resolve({ ok: false, status: 'ERR', err: e.message }));
     req.write(body); req.end();
   }).then(async (r) => {
-    if (!r.ok && attempt < 3) {
-      console.log(`    ⚠ Trang ${page} lỗi (${r.status}) — thử lại lần ${attempt + 1}/3`);
-      await sleep(2000 * attempt);
+    if (!r.ok && attempt <= WAITS.length) {
+      const w = WAITS[attempt - 1];
+      console.log(`    ⚠ Trang ${page} lỗi (${r.status} ${r.err || ''})${useProxy ? ' [qua worker]' : ''} — chờ ${w / 1000}s rồi thử lại lần ${attempt + 1}/${WAITS.length + 1}`);
+      await sleep(w);
       return callApi(page, attempt + 1);
+    }
+    if (!r.ok && !useProxy && PROXY_HOST) {
+      console.log(`    ↪ Gọi trực tiếp thất bại ${WAITS.length + 1} lần — chuyển sang đi qua Cloudflare Worker (${PROXY_HOST})`);
+      useProxy = true;
+      return callApi(page, 1);
     }
     return r;
   });

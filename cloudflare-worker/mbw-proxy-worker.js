@@ -18,10 +18,12 @@ const TARGETS = {
   apc: 'www.anphatpc.com.vn',
   // 26/10/2026: API JSON cua thegioididong (nut "Xem them" / lay danh sach SP)
   mbwapi: 'api.thegioididong.com',
+  // 23/12/2026: API JSON Teko cua Phong Vu (duong lui khi goi truc tiep tu runner GitHub bi ECONNRESET)
+  pvapi: 'discovery.tekoapis.com',
 };
 
 // Target nao can gia Origin/Referer khac host dich (API chi tin Origin = www).
-const ORIGIN_OVERRIDE = { mbwapi: 'https://www.thegioididong.com' };
+const ORIGIN_OVERRIDE = { mbwapi: 'https://www.thegioididong.com', pvapi: 'https://phongvu.vn' };
 
 const DEFAULT_TARGET_HOST = TARGETS.mbw; // backward-compat fallback
 

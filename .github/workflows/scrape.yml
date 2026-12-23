@@ -286,6 +286,9 @@ jobs:
         run: npm install
 
       - name: Lay PV qua Teko API (chi luu file)
+        # 23/12/2026: truyen MBW_PROXY_HOST de pv_api.js tu chuyen sang Cloudflare Worker khi goi truc tiep bi ECONNRESET
+        env:
+          MBW_PROXY_HOST: ${{ secrets.MBW_PROXY_HOST }}
         run: node pv_api.js
 
       # CHI upload khi thanh cong: neu that bai ma van upload artifact rong thi
